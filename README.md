@@ -73,7 +73,7 @@ VPN 介面已設定靜態位址 `192.168.30.254/24`；該位址不在查得的 D
 
 ## GitHub Actions 多平台映像
 
-`main` 更新或手動執行 workflow 時，Windows self-hosted runner 使用 `valhalla-builder` 建置並推送 `fphoenix923/softether-vpn-gateway`。目標平台為 `linux/amd64`、`linux/arm64`、`linux/arm/v7`，標籤為 `latest` 與 `sha-<完整 commit ID>`。Docker Hub 登入使用 GitHub Actions secret `DOCKERHUB_KEY`，該 secret 需授權此 repository。
+`main` 更新或手動執行 workflow 時，Windows self-hosted runner 使用 `valhalla-builder` 建置並推送 `fphoenix923/softether-vpn-gateway`。目標平台為 `linux/amd64`、`linux/arm64`、`linux/arm/v7`，標籤為 `latest` 與 `vYYYYMMDD.<執行編號>`，日期採臺灣時間；執行編號使用 GitHub Actions workflow 的 `run_number`，會隨每次新執行遞增，不會每日重設，重新執行同一次 run 則保留相同編號。Docker Hub 登入使用 GitHub Actions secret `DOCKERHUB_KEY`，該 secret 需授權此 repository。
 
 `Dockerfile.multiplatform` 固定 SoftEther 官方原始碼 commit `b930bfa4cde79b63e582694a89aa0f33d0e2c2a4` 及其 submodule commit，從原始碼編譯；Alpine 版本標籤與套件來源未以 digest 鎖定。此映像與現有 `Dockerfile` 固定的上游映像來源不同，沒有自動更新 Joyeuse 的觀察容器。
 
