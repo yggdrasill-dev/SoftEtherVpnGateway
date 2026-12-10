@@ -41,7 +41,7 @@ docker rm -fv vpnclient-isolated-test
 
 ## Compose 範例與互動式設定
 
-`compose.yaml` 使用 Docker bridge 網路與持久化 volume，供手動設定及連線測試。它在容器網路 namespace 啟用 IPv4 forwarding，但不會設定 VPN 介面的 IP、DHCP 或兩端路由，也不會變更既有內網閘道；實驗中的 IPvlan 雙向轉送問題仍未解決。
+`compose.yaml` 使用 Docker bridge 網路與持久化 volume，供手動設定及連線測試。它在容器網路 namespace 啟用 IPv4 forwarding，並透過 `VPN_INTERFACE` 與 `VPN_ADDRESS` 設定 VPN 介面的靜態 IP；不會設定 DHCP 或兩端路由，也不會變更既有內網閘道；實驗中的 IPvlan 雙向轉送問題仍未解決。
 
 在 Linux Docker 主機的專案目錄啟動：
 
@@ -63,10 +63,10 @@ AccountStatusGet gateway
 
 以 `exit` 離開 `vpncmd`。VPN Client 設定保存在 `vpnclient-data` volume；密碼雖不以原始明碼寫入 Compose，設定仍含認證相關資料，應保護 volume 及其備份。`docker compose down` 預設保留 named volume；`docker compose down -v` 會刪除它和其中設定。
 
-範例預設未啟用 Bridge / Router Mode；如要測試路由，另需帳號權限、VPN 位址、轉送及兩端回程路由。容器重新建立後的自動連線仍須驗證；不要直接作為正式閘道。
+範例預設未啟用 Bridge / Router Mode；如要測試路由，另需帳號權限、VPN 位址、轉送及兩端回程路由。目前自動位址設定會等待介面出現；若介面從未建立，容器仍會執行，但不會配置位址。不要直接作為正式閘道。
 
 ## 2026-12-09 Compose 觀察環境
 
 `Joyeuse` 的 `/home/phoenix/services/softether-vpnclient` 已啟動 Docker bridge 觀察容器，使用獨立測試帳號並將設定保存在 named volume。測試帳號的 Bridge / Router Mode 工作階段已建立；容器重啟後自動重連，且 `net.ipv4.ip_forward` 為 `1`。既有 `holylance` 正式路由未切換。
 
-此環境目前沒有為 VPN 介面配置 IPv4 位址或 DHCP，也沒有作為轉送閘道；尚未驗證容器重新建立、主機重開機、DHCP 續租、雙向轉送及長時間穩定性。測試連線的 Server 憑證驗證目前未啟用，正式使用前須設定並驗證。設定 volume 含認證相關資料，帳號停用或移除環境時須一併處理。
+VPN 介面已設定靜態位址 `192.168.30.254/24`；該位址不在查得的 DHCP 配發範圍 `.100–.200` 內。容器重建及重啟後位址與 VPN 連線均恢復，並與 `mistilteinn` 雙向 ping 成功。此環境沒有使用 DHCP，也沒有作為轉送閘道；主機重開機、雙向轉送及長時間穩定性尚未驗證。測試連線的 Server 憑證驗證目前未啟用，正式使用前須設定並驗證。設定 volume 含認證相關資料，帳號停用或移除環境時須一併處理。

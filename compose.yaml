@@ -2,6 +2,9 @@ services:
   vpnclient:
     build: .
     image: softether-vpnclient-experiment:local
+    environment:
+      VPN_INTERFACE: vpn_lab
+      VPN_ADDRESS: 192.168.30.254/24
     cap_add:
       - NET_ADMIN
     sysctls:
