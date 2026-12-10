@@ -19,6 +19,13 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
+      - name: Ensure shell scripts use LF
+        shell: pwsh
+        run: |
+          git checkout-index --force -- start-vpnclient.sh
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if ([IO.File]::ReadAllBytes('start-vpnclient.sh') -contains 13) { throw 'Shell script contains CR bytes' }
+
       - name: Generate image version
         id: version
         shell: pwsh

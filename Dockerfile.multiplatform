@@ -12,4 +12,5 @@ COPY --from=builder /src/build/libcedar.so /src/build/libmayaqua.so /usr/local/l
 RUN vpnclient --help
 
 COPY start-vpnclient.sh /usr/local/bin/start-vpnclient.sh
+RUN /bin/sh -n /usr/local/bin/start-vpnclient.sh
 CMD ["/bin/sh", "/usr/local/bin/start-vpnclient.sh"]
