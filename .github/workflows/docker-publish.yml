@@ -22,8 +22,9 @@ jobs:
       - name: Ensure shell scripts use LF
         shell: pwsh
         run: |
-          git checkout-index --force -- start-vpnclient.sh
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $scriptFile = Join-Path $PWD 'start-vpnclient.sh'
+          $scriptText = [IO.File]::ReadAllText($scriptFile).Replace("`r`n", "`n")
+          [IO.File]::WriteAllText($scriptFile, $scriptText, [Text.UTF8Encoding]::new($false))
           if ([IO.File]::ReadAllBytes('start-vpnclient.sh') -contains 13) { throw 'Shell script contains CR bytes' }
 
       - name: Generate image version
