@@ -1,0 +1,15 @@
+FROM alpine:3.22 AS builder
+RUN apk add --no-cache binutils linux-headers build-base readline-dev openssl-dev ncurses-dev git cmake zlib-dev libsodium-dev gnu-libiconv
+ENV LD_PRELOAD=/usr/lib/preloadable_libiconv.so USE_MUSL=YES CMAKE_FLAGS="-DSE_PIDDIR=/run/softether -DSE_LOGDIR=/var/log/softether -DSE_DBDIR=/var/lib/softether"
+RUN git init /src && cd /src && git remote add origin https://github.com/SoftEtherVPN/SoftEtherVPN.git && git fetch --depth 1 origin b930bfa4cde79b63e582694a89aa0f33d0e2c2a4 && git checkout --detach FETCH_HEAD && git submodule update --init --recursive --depth 1 && ./configure && make -j2 -C build
+FROM alpine:3.22
+RUN apk add --no-cache readline openssl libsodium gnu-libiconv iptables iproute2
+ENV LD_PRELOAD=/usr/lib/preloadable_libiconv.so
+WORKDIR /usr/local/bin
+VOLUME /var/log/softether /var/lib/softether /run/softether
+COPY --from=builder /src/build/vpncmd /src/build/hamcore.se2 /src/build/vpnclient ./
+COPY --from=builder /src/build/libcedar.so /src/build/libmayaqua.so /usr/local/lib/
+RUN vpnclient --help
+
+COPY start-vpnclient.sh /usr/local/bin/start-vpnclient.sh
+CMD ["/bin/sh", "/usr/local/bin/start-vpnclient.sh"]

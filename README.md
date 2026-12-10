@@ -70,3 +70,11 @@ AccountStatusGet gateway
 `Joyeuse` 的 `/home/phoenix/services/softether-vpnclient` 已啟動 Docker bridge 觀察容器，使用獨立測試帳號並將設定保存在 named volume。測試帳號的 Bridge / Router Mode 工作階段已建立；容器重啟後自動重連，且 `net.ipv4.ip_forward` 為 `1`。既有 `holylance` 正式路由未切換。
 
 VPN 介面已設定靜態位址 `192.168.30.254/24`；該位址不在查得的 DHCP 配發範圍 `.100–.200` 內。容器重建及重啟後位址與 VPN 連線均恢復，並與 `mistilteinn` 雙向 ping 成功。此環境沒有使用 DHCP，也沒有作為轉送閘道；主機重開機、雙向轉送及長時間穩定性尚未驗證。測試連線的 Server 憑證驗證目前未啟用，正式使用前須設定並驗證。設定 volume 含認證相關資料，帳號停用或移除環境時須一併處理。
+
+## GitHub Actions 多平台映像
+
+`main` 更新或手動執行 workflow 時，Windows self-hosted runner 使用 `valhalla-builder` 建置並推送 `fphoenix923/softether-vpn-gateway`。目標平台為 `linux/amd64`、`linux/arm64`、`linux/arm/v7`，標籤為 `latest` 與 `sha-<完整 commit ID>`。Docker Hub 登入使用 GitHub Actions secret `DOCKERHUB_KEY`，該 secret 需授權此 repository。
+
+`Dockerfile.multiplatform` 固定 SoftEther 官方原始碼 commit `b930bfa4cde79b63e582694a89aa0f33d0e2c2a4` 及其 submodule commit，從原始碼編譯；Alpine 版本標籤與套件來源未以 digest 鎖定。此映像與現有 `Dockerfile` 固定的上游映像來源不同，沒有自動更新 Joyeuse 的觀察容器。
+
+Aegis 的 Git 2.56.1 已實際 clone SHA-256 格式 repository；`valhalla-builder` 已成功執行 ARM64 與 ARMv7 模擬建置步驟。候選 Dockerfile 的 amd64、ARM64 建置及 `vpnclient --help` 成功；ARMv7 使用相同來源的概念驗證也通過編譯和 `vpnclient --help`。三個平台尚未驗證實際 VPN 連線、來源 IP 或穩定性；首次 Actions checkout、Docker Hub 推送和各裝置實際執行亦待驗證。
